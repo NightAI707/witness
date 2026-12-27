@@ -2882,6 +2882,100 @@ class MarkerTest(unittest.TestCase):
         self.assertEqual(len(gh.talk), 2)
 
 
+class ProofLinePlacementTest(unittest.TestCase):
+    """Use the traceback from the failing run, but never move to context, a caller, or another checkout."""
+
+    def setUp(self):
+        old = "def total(n):\n    value = n\n    divisor = 1\n    return value // divisor\n\ndef other(n):\n    return n\n"
+        new = old.replace("value = n", "value = 2 * n").replace("return value // divisor", "return value // (n - 1)").replace(
+            "return n\n", "return n + 1\n")
+        self.root = repo({"app/pay.py": old, "test_pay.py": "from app.pay import total\ndef test_total():\n    assert total(1) == 1\n"},
+                         {"app/pay.py": new})
+        self.ctx = {}
+        PC.comments(self.root, "HEAD", ctx=self.ctx)
+        self.fn = next(f for f in self.ctx["facts"] if f["name"] == "total")
+        self.claim = {"fn": self.fn, "line": 1, "trigger": "n = 1", "consequence": "raises ZeroDivisionError", "severity": "high"}
+        self.test = {"path": "test_w.py", "content": "from app.pay import total\ndef test_w():\n    assert total(1) == 1\n",
+                     "deciding": "assert total(1) == 1"}
+
+    def test_a_real_proof_moves_to_the_changed_failing_line(self):
+        from witness_review import proofs as P
+        proof = P.prove(self.ctx, self.claim, ask=lambda *a, **k: {"text": json.dumps(self.test), "cost": 0})
+        self.assertEqual(proof["verdict"], "regression", proof)
+        self.assertEqual(proof.get("failureLine"), 4, proof)
+        cl = dict(self.claim, proof=proof)
+        self.assertEqual(P.comment_for(self.ctx, cl)["line"], 4)
+        for kind in ("proven", "edges"):
+            ai = dict(proven=[], edges=[], unproven=[], loose=[])
+            ai[kind] = [cl]
+            inline, _ = PC.plan([], self.ctx, ai, [])
+            self.assertEqual([(c["path"], c["line"]) for c in inline], [("app/pay.py", 4)])
+
+    def test_insufficient_traceback_evidence_keeps_the_existing_line(self):
+        from witness_review import proofs as P
+        for path, line in (("app/pay.py", 3), ("app/pay.py", 7), ("elsewhere/pay.py", 4), ("pay.py", 4),
+                           ("../other-checkout/app/pay.py", 4), (os.path.join(os.path.dirname(self.root), "other", "app/pay.py"), 4),
+                           ("test_w.py", 3)):
+            with self.subTest(path=path, line=line):
+                out = "test_w.py:3: in test_w\n%s:%d: ZeroDivisionError\n" % (path, line)
+                self.assertIsNone(P._failure_line(self.ctx, self.fn, self.test["path"], out, self.root))
+                cl = dict(self.claim, proof={"verdict": "regression", "test": self.test, "output": out})
+                self.assertEqual(P.comment_for(self.ctx, cl)["line"], 1)
+                ai = dict(proven=[cl], edges=[], unproven=[], loose=[])
+                inline, _ = PC.plan([], self.ctx, ai, [])
+                self.assertEqual(inline[0]["line"], 2)  # today's heuristic: first edited line
+
+    def test_absolute_path_in_the_run_checkout_and_ambiguous_failures(self):
+        from witness_review import proofs as P
+        out = "test_w.py:3: in test_w\n%s:4: ZeroDivisionError\n" % os.path.join(self.root, "app/pay.py")
+        self.assertEqual(P._failure_line(self.ctx, self.fn, self.test["path"], out, self.root), 4)
+        # JavaScript can report multiple failing tests in one run, unlike the default Python runner's -x.
+        ctx = {"g": G({1: {"line": 1, "end": 5}}), "hunks": {"app/pay.js": {"addedR": {2, 4}}}}
+        frame = "\nFAIL a\n ❯ app/pay.js:2:1\nFAIL b\n ❯ app/pay.js:4:1\n"
+        self.assertIsNone(P._failure_line(ctx, {"id": 1, "path": "app/pay.js"}, "test_w.js", frame, self.root))
+
+
+    def test_jest_suite_headers_do_not_hide_the_failure_line(self):
+        from witness_review import proofs as P
+        ctx = {"g": G({1: {"line": 1, "end": 5}}), "hunks": {"app/pay.js": {"addedR": {2, 4}}}}
+        fn = {"id": 1, "path": "app/pay.js"}
+
+        def suite(file, test, line):
+            return ("FAIL %s (1.2 s)\n  ✕ %s (2 ms)\n\n  ● %s\n\n"
+                    "    TypeError: cannot read properties of null\n\n"
+                    "      at read (app/pay.js:%d:5)\n"
+                    "      at Object.read (%s:7:3)\n") % (file, test, test, line, file)
+
+        first = suite("test_pay.test.js", "reads a value", 4)
+        same_place = suite("test_other.test.js", "also reads the value", 4)
+        other_place = suite("test_other.test.js", "fails elsewhere", 2)
+        same_suite_other_place = first + other_place[other_place.index("  ● "):]
+        omitted = ("FAIL broken.test.js\n  ● Test suite failed to run\n\n"
+                   "    Jest encountered an unexpected token\n")
+        header_only = "FAIL broken.test.js\n    Test runner did not report a location\n"
+        diagnostic = header_only + first[first.index("  ● "):]
+        nested = first.replace("  ✕ reads a value (2 ms)", "  outer\n    ✓ works (1 ms)\n    inner\n      ✕ reads a value (2 ms)")
+        for label, output, expected in (
+                ("one suite", first, 4),
+                ("two suites same place", first + same_place, 4),
+                ("two suites different places", first + other_place, None),
+                ("one suite different places", same_suite_other_place, None),
+                ("location missing", first + omitted, None),
+                ("bare failure without a location", first + header_only, None),
+                ("unknown diagnostic before bullet", diagnostic, None),
+                ("verbose nested summary", nested, 4)):
+            with self.subTest(case=label):
+                self.assertEqual(P._failure_line(ctx, fn, "test_w.js", output, self.root), expected)
+
+        # A Vitest FAIL line identifies the test itself, rather than a Jest suite header.
+        vitest = "FAIL test_pay.test.js > reads a value\nTypeError: bad value\n ❯ app/pay.js:4:5\n"
+        self.assertEqual(P._failure_line(ctx, fn, "test_w.js", vitest, self.root), 4)
+        self.assertIsNone(P._failure_line(ctx, fn, "test_w.js", vitest + "FAIL test_other.test.js > missing stack\n", self.root))
+        # Even a Vitest test title ending in .js must not be discarded before a Jest-style block.
+        mixed = "FAIL test_other.test.js > reads missing.js\n" + first[first.index("  ● "):]
+        self.assertIsNone(P._failure_line(ctx, fn, "test_w.js", mixed, self.root))
+
+
 class ProofShowsTheClaimTest(unittest.TestCase):
     """A ✅ stood under a finding its test never reached. Each failing test here is simply wrong, or right."""
 
