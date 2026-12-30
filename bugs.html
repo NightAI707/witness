@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caught in the wild: bugs Witness found</title>
+<meta name="description" content="Real bugs in open source projects, found by Witness, reported and fixed.">
+<meta property="og:title" content="Caught in the wild: bugs Witness found">
+<meta property="og:description" content="Real bugs in open source projects. Reported, then fixed.">
+<meta property="og:image" content="https://jaxxnitt.github.io/witness/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="witness.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F172A;--soft:#526077;--line:#D5DCE4;--paper:#fff;--mist:#EFF4F3;--mint:#2DD4A0;--mint-ink:#0B7A58;--red:#C22F3D;--red-wash:#FCECEE;--mint-wash:#E2F8F0;
+--sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:24px}
+a{color:inherit;text-decoration-color:var(--mint);text-decoration-thickness:2px;text-underline-offset:4px}a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:4px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.025em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,6.4vw,4.6rem);font-weight:800;letter-spacing:-.045em;max-width:17ch}
+h2{font-size:clamp(1.75rem,3.6vw,2.5rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0;max-width:62ch;text-wrap:pretty}code,pre{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:12px;padding-block:22px}
+header img{width:34px;height:34px;border-radius:8px}header b{font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
+header nav{margin-left:auto;display:flex;gap:24px;font-weight:500;font-size:1rem}
+.hero{padding-block:clamp(32px,4.5vw,56px) 40px;display:grid;gap:22px}
+.hero p{font-size:1.25rem;color:var(--soft);max-width:56ch}
+.acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:9px}.btn:hover{background:#1E2A44}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.alt:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+header a.home{display:flex;align-items:center;gap:12px;text-decoration:none}
+.bug{border-top:1px solid var(--line);padding-block:clamp(36px,5vw,60px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:start}
+.bug .proj{color:var(--soft);margin-bottom:12px}.bug .proj b{color:var(--ink)}
+.bug h2{font-size:clamp(1.5rem,3vw,2.05rem);margin-bottom:16px}.bug p+p{margin-top:12px}
+.bug .soft{color:var(--soft)}
+.run{background:var(--ink);color:#E6ECF5;border-radius:12px;overflow:hidden}
+.run pre{margin:0;padding:18px 20px;font-size:.86rem;line-height:1.75;overflow-x:auto}
+.run .out{background:var(--red-wash);color:#8E1F2B;padding:14px 20px;font:500 .86rem/1.6 var(--mono);overflow-wrap:anywhere}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:112px 1fr;gap:12px}.steps time{color:var(--soft)}
+.steps .done{font-weight:700}
+.end{border-top:1px solid var(--line);padding-block:44px 72px;display:grid;gap:18px}.end .soft{color:var(--soft)}
+footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 26px}
+@media(max-width:760px){.bug{grid-template-columns:minmax(0,1fr)}.run pre,.run .out{font-size:.78rem}header nav{gap:16px}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="home" href="./"><img src="witness.svg" alt=""><b>Witness</b></a><nav><a href="./#setup">Set up</a><a href="https://github.com/jaxxnitt/witness">GitHub</a></nav></header>
+<main>
+<div class="wrap hero"><h1>Caught in the wild</h1>
+<p>Real bugs in open source projects. Witness found them while reviewing pull requests, we reproduced and reported them, and they got fixed.</p></div>
+
+<article class="wrap bug">
+<div><p class="proj"><b>Pillow</b>, Python's image library</p>
+<h2>Two square brackets could crash Python</h2>
+<p>Draw a dashed line, write its pattern with square brackets instead of round ones, and the whole program stops. It isn't an error you can catch.</p>
+<p class="soft">Dashed lines were new. The C code behind them expected a tuple and read a list as if it were one. The fix gives a clear error message instead.</p>
+</div>
+<div><div class="run"><pre>from PIL import Image, ImageDraw
+
+im = Image.new("L", (20, 3))
+ImageDraw.Draw(im).line((0, 1, 19, 1),
+                        fill=255, dash=[4, 2])</pre><div class="out">Segmentation fault</div></div>
+<ol class="steps"><li><time datetime="2026-12-25">25 Dec 2026</time><a href="https://github.com/python-pillow/Pillow/issues/11035">Reported</a></li>
+<li class="done"><time datetime="2026-12-29">29 Dec 2026</time><a href="https://github.com/python-pillow/Pillow/pull/11036">Fixed, before it reached a release</a></li></ol></div>
+</article>
+
+<article class="wrap bug">
+<div><p class="proj"><b>pyinfra</b>, runs Python as commands on your servers</p>
+<h2>Installing packages by pattern stopped working</h2>
+<p>Asking for every package that matches <code>hello*</code> worked in 3.11.1 and crashed in 3.11.3.</p>
+<p class="soft">apt answers with one record for each matching package. The new code expected only one, and took the start of the second record for something else.</p>
+</div>
+<div><div class="run"><pre>pyinfra -y @local apt.packages 'hello*'</pre><div class="out">ValueError: not enough values to unpack (expected 2, got 1)</div></div>
+<ol class="steps"><li><time datetime="2026-12-25">25 Dec 2026</time><a href="https://github.com/pyinfra-dev/pyinfra/issues/2244">Reported</a></li>
+<li class="done"><time datetime="2026-12-27">27 Dec 2026</time><a href="https://github.com/pyinfra-dev/pyinfra/pull/2245">Fixed, and released in 3.12.0</a></li></ol></div>
+</article>
+
+<div class="wrap end"><h2>See what it finds in yours</h2>
+<div class="acts"><a class="btn" href="./#setup">Add it to your repo</a><a class="btn alt" href="https://github.com/jaxxnitt/witness">Star it on GitHub</a></div>
+<p class="soft">Thank you to the people who fixed these. Naming a project here doesn't mean it endorses Witness.</p></div>
+</main>
+<footer class="wrap"><span>Apache-2.0</span><a href="https://github.com/jaxxnitt/witness">GitHub</a><a href="https://github.com/jaxxnitt/witness/issues">Report a false alarm</a></footer>
+</body></html>

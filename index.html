@@ -27,12 +27,13 @@ h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
 p{margin:0;max-width:62ch;text-wrap:pretty}code,pre{font-family:var(--mono)}
 header{display:flex;align-items:center;gap:12px;padding-block:22px}
 header img{width:34px;height:34px;border-radius:8px}header b{font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
-header nav{margin-left:auto;display:flex;gap:24px;font-weight:500;font-size:1rem}
+header nav{margin-left:auto;display:flex;gap:24px;white-space:nowrap;font-weight:500;font-size:1rem}
 .hero{padding-block:clamp(32px,4.5vw,56px) 40px;display:grid;gap:22px}
 .hero p{font-size:1.25rem;color:var(--soft);max-width:56ch}
 .acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:9px}.btn:hover{background:#1E2A44}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.alt:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tease{justify-self:start;text-decoration:none;background:var(--mint-wash);border-radius:12px;padding:14px 20px;max-width:56ch;margin-top:8px}.tease u{text-decoration-color:var(--mint-ink);text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}.tease:hover{box-shadow:inset 0 0 0 1.5px var(--mint-ink)}
 /* the bench: run both versions yourself */
 .bench{background:var(--ink);color:#E6ECF5;border-radius:18px;padding:clamp(18px,3vw,34px);display:grid;gap:24px}
 .bench h2{color:#fff}.bench .sub{color:#A9B6CB}
@@ -64,17 +65,18 @@ section{padding-block:clamp(56px,8vw,96px)}section+section{padding-top:0}
 .copy{font:500 .9rem var(--sans);background:#25324F;color:#E6ECF5;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}.copy:hover{background:#33425F}
 .facts{display:grid;gap:26px;margin-top:32px;grid-template-columns:repeat(2,1fr);column-gap:56px}.facts p{color:var(--soft);margin-top:6px}
 footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 26px}
-@media(max-width:760px){.side pre,.fix,.code pre{font-size:.75rem}.bench{margin-inline:-12px}.sides,.catch,.steps,.facts{grid-template-columns:1fr}.marks div{grid-template-columns:1fr;gap:4px}header nav{gap:16px}.catch{gap:28px}}
+@media(max-width:760px){.side pre,.fix,.code pre{font-size:.75rem}.bench{margin-inline:-12px}.sides,.catch,.steps,.facts{grid-template-columns:1fr}.marks div{grid-template-columns:1fr;gap:4px}header nav{gap:14px;font-size:.92rem}header .wide{display:none}.catch{gap:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="wrap"><img src="witness.svg" alt=""><b>Witness</b><nav><a href="#setup">Set up</a><a href="https://github.com/jaxxnitt/witness">GitHub</a></nav></header>
+<header class="wrap"><img src="witness.svg" alt=""><b>Witness</b><nav><a href="bugs.html">Caught in the wild</a><a class="wide" href="#setup">Set up</a><a href="https://github.com/jaxxnitt/witness">GitHub</a></nav></header>
 <main>
 <div class="wrap hero">
 <h1>Don't take the reviewer's word for it.</h1>
 <p>Witness is an AI pull request reviewer. It runs your old and new code on the same input, and shows you where they differ.</p>
 <div class="acts"><a class="btn" href="#setup">Add it to your repo</a><a class="btn alt" href="https://github.com/jaxxnitt/witness">Read the source</a></div>
+<a class="tease" href="bugs.html"><b>Two square brackets could crash Python.</b> <span>Witness caught it in Pillow before it was released. <u>See the bug</u></span></a>
 </div>
 
 <div class="wrap"><div class="bench">
