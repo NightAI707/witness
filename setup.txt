@@ -1,0 +1,23 @@
+Set up Witness in this project
+==============================
+
+Witness reviews pull requests on GitHub: https://github.com/jaxxnitt/witness
+These are instructions for a coding agent whose user asked it to add Witness.
+
+1. Save https://jaxxnitt.github.io/witness/witness.yml as
+   .github/workflows/witness.yml, for example with curl. If that file already
+   exists, stop and ask the user.
+2. Read the step "Install the project". It covers requirements.txt,
+   pyproject.toml, setup.py and package-lock.json. If this project installs
+   its dependencies or its test tools in another way, change that step to match.
+   Change nothing else.
+3. Show the user the file and ask before you commit or push it.
+4. The user adds the key themselves. Never ask for it in the chat. Tell them:
+   - make a key at https://platform.claude.com/settings/keys and set a small
+     spending limit there, because Claude charges for each review;
+   - add it at https://github.com/OWNER/REPO/settings/secrets/actions/new
+     (put in this project's owner and name) with the name ANTHROPIC_API_KEY.
+5. Tell the user that Witness reviews new pull requests once the file is on the
+   main branch and the key is added. Drafts wait until they are marked ready,
+   and pull requests from forks get no AI review, because GitHub gives them no
+   keys.

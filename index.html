@@ -60,12 +60,40 @@ section{padding-block:clamp(56px,8vw,96px)}section+section{padding-top:0}
 .catch{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 56px;margin-top:38px}.catch p{color:var(--soft);margin-top:8px}
 .marks{margin-top:34px;display:grid;gap:0;max-width:820px}.marks div{display:grid;grid-template-columns:210px 1fr;gap:24px;padding:20px 0;border-top:1px solid var(--line)}.marks dt{font-weight:700}.marks dd{margin:0;color:var(--soft)}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:34px}.steps>*{min-width:0}.steps p{color:var(--soft);margin:8px 0 16px}
+.easy{list-style:none;counter-reset:n;margin:38px 0 0;padding:0;max-width:760px}
+.easy>li{counter-increment:n;position:relative;padding:0 0 44px 68px}.easy>li::before{content:counter(n);position:absolute;left:0;top:-6px;width:42px;height:42px;border-radius:50%;background:var(--mint);font:800 1.2rem/42px var(--sans);text-align:center}
+.easy>li:not(:last-child)::after{content:"";position:absolute;left:20px;top:46px;bottom:16px;width:2px;background:var(--line)}
+.easy h3{font-size:1.4rem;font-weight:800;margin-bottom:8px}.easy p{color:var(--soft)}.easy .acts{margin-top:18px}
+.easy input{font:500 1.05rem var(--mono);color:var(--ink);border:1.5px solid #8793A6;border-radius:9px;padding:13px 16px;width:100%;max-width:440px;margin-top:14px;background:#fff}
+.easy .br input{width:9em;padding:7px 10px;margin:0 0 0 6px}.easy .br{margin-top:10px}
+.easy .say{margin-top:10px;font-weight:500;min-height:1.6em}.easy .say.ok{color:var(--mint-ink)}.easy .small{font-size:.97rem;margin-top:14px}
+.btn[aria-disabled=true]{background:#E4E9EE;color:#5B677B;cursor:not-allowed}
+.fill{margin:16px 0 0;background:var(--mist);border-radius:10px;padding:14px 18px;display:grid;gap:8px;max-width:440px}.fill div{display:grid;grid-template-columns:70px 1fr;align-items:center}.fill dt{color:var(--soft)}.fill dd{margin:0;font-weight:500}
+.copy.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);margin-left:6px}.copy.lite:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.more{border-top:1px solid var(--line);padding:16px 0;max-width:820px}.more summary{cursor:pointer;font-weight:700}.more p{color:var(--soft);margin:12px 0}
+.ask{background:var(--mint-wash);border-radius:14px;padding:26px 28px;margin-top:32px;max-width:820px}.ask h3,.or{font-size:1.4rem;font-weight:800;margin-bottom:8px}.ask p{color:var(--soft);max-width:60ch}.or{margin:48px 0 0}
+.line{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:10px;padding:14px 16px;margin-top:18px;font:500 1rem/1.5 var(--mono)}.line span{overflow-wrap:anywhere}.line .copy{flex:none}@media (max-width:760px){.ask{padding:22px 18px}.line{display:grid;justify-items:start}}
+.press{position:relative;overflow:hidden;height:250px;max-width:440px;margin-top:20px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:.9rem}
+.press i{font-style:normal;font-weight:600;border-radius:6px;padding:6px 12px;white-space:nowrap}.press .g{background:#1F883D;color:#fff}.press .n{border:1px solid var(--line)}
+.press u{display:block;height:9px;border-radius:5px;background:#E4E9EE;text-decoration:none}
+.press .top{display:flex;justify-content:space-between;align-items:center;height:54px;padding:0 14px;border-bottom:1px solid var(--line);font-family:var(--mono)}.press .top i{font-family:var(--sans)}
+.press .lines{display:grid;gap:14px;padding:20px 16px}.press .lines u:nth-child(1){width:34%}.press .lines u:nth-child(2){width:52%}.press .lines u:nth-child(3){width:44%}.press .lines u:nth-child(4){width:68%}.press .lines u:nth-child(5){width:38%}.press .lines u:nth-child(6){width:58%}
+.press .win{position:absolute;left:14px;right:14px;top:66px;max-width:290px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:16px;box-shadow:0 0 0 400px rgba(16,22,41,.28)}.press .win u{height:30px;background:var(--mist)}.press .win span{display:flex;justify-content:flex-end;gap:8px}
+.press .fin{position:absolute;inset:0;background:var(--mint-wash);display:grid;place-content:center;justify-items:center;gap:12px;font-size:1.05rem;opacity:0}.press .fin img{width:52px;height:52px}
+.press .cur{position:absolute;left:0;top:0;opacity:0}
+@media (prefers-reduced-motion:no-preference){.press .win{animation:win 9s infinite}.press .fin{animation:fin 9s infinite}.press .cur{opacity:1;animation:cur 9s infinite ease-in-out}.press .one{animation:one 9s infinite}.press .two{animation:two 9s infinite}.press:hover *{animation-play-state:paused}}
+@media (max-width:760px){.press{font-size:.76rem}.press i{padding:6px 9px}.press .win{padding:14px}}
+@keyframes cur{0%,6%{left:32%;top:190px}20%,34%{left:calc(100% - 70px);top:34px}48%,56%{left:calc(50% + 78px);top:172px}66%,100%{left:calc(50% + 78px);top:215px}}
+@keyframes one{0%,20%,27%,100%{box-shadow:none;transform:none}23%{box-shadow:0 0 0 6px rgba(31,136,61,.3);transform:scale(.94)}}
+@keyframes two{0%,49%,57%,100%{box-shadow:none;transform:none}52%{box-shadow:0 0 0 6px rgba(31,136,61,.3);transform:scale(.94)}}
+@keyframes win{0%,27%{opacity:0;transform:translateY(8px)}31%,56%{opacity:1;transform:none}59%,100%{opacity:0;transform:none}}
+@keyframes fin{0%,57%{opacity:0}62%,96%{opacity:1}100%{opacity:0}}
 .code{overflow:hidden;background:var(--ink);color:#E6ECF5;border-radius:12px}.code pre{margin:0;padding:20px;overflow-x:auto;font-size:.86rem;line-height:1.75}
 .code>div{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 20px;border-bottom:1px solid #25324F;color:#A9B6CB;font-size:.95rem}
 .copy{font:500 .9rem var(--sans);background:#25324F;color:#E6ECF5;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}.copy:hover{background:#33425F}
 .facts{display:grid;gap:26px;margin-top:32px;grid-template-columns:repeat(2,1fr);column-gap:56px}.facts p{color:var(--soft);margin-top:6px}
 footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 26px}
-@media(max-width:760px){.side pre,.fix,.code pre{font-size:.75rem}.bench{margin-inline:-12px}.sides,.catch,.steps,.facts{grid-template-columns:1fr}.marks div{grid-template-columns:1fr;gap:4px}header nav{gap:14px;font-size:.92rem}header .wide{display:none}.catch{gap:28px}}
+@media(max-width:760px){.side pre,.fix,.code pre{font-size:.75rem}.bench{margin-inline:-12px}.sides,.catch,.steps,.facts{grid-template-columns:1fr}.marks div{grid-template-columns:1fr;gap:4px}header nav{gap:14px;font-size:.92rem}header .wide{display:none}.easy>li{padding-left:56px}.easy>li::before{width:38px;height:38px;line-height:38px}.easy>li:not(:last-child)::after{left:18px}.fill div{grid-template-columns:1fr}.fill code{font-size:.92rem}.catch{gap:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -127,30 +155,70 @@ return user.role in ("admin", "billing") or invoice.owner_id == user.id</pre></d
 <div><dt>Nothing to say</dt><dd>On a clean change it aims to stay quiet, and tells you if there was a file it couldn't review.</dd></div>
 </dl></section>
 
-<section class="wrap" id="setup"><h2>Set it up</h2>
-<div class="steps">
-<div><h3>See it work first</h3><p>The demo builds a small project, breaks it and reviews it. It needs no API key and runs offline.</p>
-<div class="code"><div>Terminal<button class="copy">Copy</button></div><pre>pipx install git+https://github.com/jaxxnitt/witness@v0.8.4
-pipx inject witness-review pytest
-witness-review demo</pre></div></div>
-<div><h3>Add it to your pull requests</h3><p>Save this as <code>.github/workflows/witness.yml</code> and add your Anthropic key as a secret.</p>
-<div class="code"><div>witness.yml<button class="copy">Copy</button></div><pre>name: Witness
-on: pull_request
+<section class="wrap" id="setup"><h2>Set it up. No code to write.</h2><p class="lead">Pick the way you like.</p>
+<div class="ask"><h3>Tell your coding agent</h3><p>Open your project in Claude Code, Cursor or any other agent, and paste this. It adds Witness and tells you where your key goes.</p>
+<div class="line"><span>Add Witness to this project: follow https://jaxxnitt.github.io/witness/setup.txt</span><button class="copy" data-copy="Add Witness to this project: follow https://jaxxnitt.github.io/witness/setup.txt">Copy</button></div></div>
+<h3 class="or">Or click through it yourself</h3>
+<ol class="easy">
+<li><h3><label for="repo">Which project should it review?</label></h3>
+<p>Type its GitHub name, or paste its link.</p>
+<input id="repo" type="text" placeholder="your-name/your-project" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="say" id="say" aria-live="polite"></p>
+<p class="br" id="brow" hidden><label for="branch">Its main branch is called</label> <input id="branch" type="text" value="main" autocomplete="off" autocapitalize="off" spellcheck="false"></p></li>
+<li><h3>Give it a key</h3>
+<p>Witness thinks with Claude, on your own account. Make a key there and copy it. Then add it to your project and press the green button.</p>
+<dl class="fill"><div><dt>Name</dt><dd><code>ANTHROPIC_API_KEY</code> <button class="copy lite" data-copy="ANTHROPIC_API_KEY">Copy</button></dd></div><div><dt>Secret</dt><dd>paste your key here</dd></div></dl>
+<div class="acts"><a class="btn alt" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Make a key</a><a class="btn go" tabindex="0" role="link" id="key" target="_blank" rel="noopener">Add the key to my project</a></div>
+<p class="small">Claude charges you for each review. Set a small spending limit there, so it can't cost more than you want. Never paste your key on this page.</p></li>
+<li><h3>Add Witness</h3>
+<p>GitHub opens with everything filled in. Press the green button, then the green button in the little window. Done.</p>
+<div class="press" role="img" aria-label="On GitHub, press Commit changes at the top right, then Commit changes again in the window that opens.">
+<div class="top"><span>witness.yml</span><i class="g one">Commit changes...</i></div><div class="lines"><u></u><u></u><u></u><u></u><u></u><u></u></div>
+<div class="win"><b>Commit changes</b><u></u><span><i class="n">Cancel</i><i class="g two">Commit changes</i></span></div>
+<div class="fin"><img src="witness.svg" alt=""><b>Witness is on your project</b></div>
+<svg class="cur" viewBox="0 0 24 24" width="26" height="26"><path d="M5 2l14 11-6.5.8L9 20z" fill="#101629" stroke="#fff" stroke-width="1.6"/></svg></div>
+<div class="acts"><a class="btn go" tabindex="0" role="link" id="add" target="_blank" rel="noopener">Add Witness to my project</a></div>
+<p class="small">From your next pull request on, Witness writes its review there.</p></li>
+</ol>
+<details class="more"><summary>See the file it adds</summary><p>It goes into <code>.github/workflows/witness.yml</code>.</p>
+<div class="code"><div>witness.yml<button class="copy">Copy</button></div><pre id="yml">name: Witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+concurrency:
+  group: witness-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
   pull-requests: write
 jobs:
   witness:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # install your project's dependencies and pytest here
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the project, so Witness can run its code
+        run: |
+          no() { echo "::notice::$1 could not be installed here; Witness still reviews the change"; }
+          pip install pytest || no pytest
+          if [ -f requirements.txt ]; then pip install -r requirements.txt || no requirements.txt; fi
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install -e . || no "The project"; fi
+          if [ -f package-lock.json ]; then npm ci --ignore-scripts || no package-lock.json; fi
       - uses: jaxxnitt/witness@v0.8.4
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}</pre></div></div>
-</div></section>
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}</pre></div></details>
+<details class="more"><summary>Try it on your own computer first</summary><p>The demo builds a small project, breaks it and reviews it. It needs no key and runs offline.</p>
+<div class="code"><div>Terminal<button class="copy">Copy</button></div><pre>pipx install git+https://github.com/jaxxnitt/witness@v0.8.4
+pipx inject witness-review pytest
+witness-review demo</pre></div></details>
+</section>
 
 <section class="wrap"><h2>Good to know</h2>
 <div class="facts">
@@ -171,6 +239,19 @@ const say={"1,billing":[0,"Different, and meant to be: billing staff can now vie
 function run(){const v=document.querySelector("[name=w]:checked").value,[o,r]=v.split(",");$("o").textContent=py(before(+o,r));$("n").textContent=py(after(+o,r));
 $("v").className="verdict"+(say[v][0]?" bad":"");$("v").firstChild.textContent=say[v][1]}
 document.querySelectorAll("[name=w]").forEach(i=>i.addEventListener("change",run));run();
-document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.closest(".code").querySelector("pre").textContent);b.textContent="Copied"}catch{b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1600)}));
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy||b.closest(".code").querySelector("pre").textContent);b.textContent="Copied"}catch{b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1600)}));
+// setup: the project's name becomes GitHub links with everything filled in; the name goes only to GitHub
+let asked=0,wait;
+function links(repo,branch){for(const[id,u]of[["key",repo&&`https://github.com/${repo}/settings/secrets/actions/new`],["add",repo&&branch&&`https://github.com/${repo}/new/${branch.split("/").map(encodeURIComponent).join("/")}?filename=.github/workflows/witness.yml&value=${encodeURIComponent($("yml").textContent+"\n")}`]]){
+const a=$(id);if(u){a.href=u;a.removeAttribute("aria-disabled")}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}}}
+function tell(t,ok){$("say").textContent=t;$("say").className="say"+(ok?" ok":"")}
+async function look(){const n=++asked,raw=$("repo").value.trim(),m=raw.match(/^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[\/?#].*)?$/);
+$("brow").hidden=true;links();if(!raw)return tell("");if(!m)return tell("It looks like this: your-name/your-project");
+const repo=m[1]+"/"+m[2];tell("Looking for it…");let b,full=repo;
+try{const x=await fetch("https://api.github.com/repos/"+repo);if(x.ok){const j=await x.json();b=j.default_branch;full=j.full_name}}catch{}
+if(n!==asked)return;if(b){tell("Found it: "+full,1);return links(full,b)}
+tell("We can't see this project. If it's private, that's fine, carry on. If not, check the spelling.");$("brow").hidden=false;links(repo,$("branch").value.trim());$("branch").oninput=()=>links(repo,$("branch").value.trim())}
+$("repo").addEventListener("input",()=>{clearTimeout(wait);asked++;links();wait=setTimeout(look,450)});links();if($("repo").value)look();
+document.querySelectorAll(".go").forEach(a=>a.addEventListener("click",()=>{if(!a.hasAttribute("href")){$("repo").focus();tell("First type your project's name here.")}}));
 </script>
 </body></html>
