@@ -47,10 +47,12 @@ header a.home{display:flex;align-items:center;gap:12px;text-decoration:none}
 .end{border-top:1px solid var(--line);padding-block:44px 72px;display:grid;gap:18px}.end .soft{color:var(--soft)}
 footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 26px}
 @media(max-width:760px){.bug{grid-template-columns:minmax(0,1fr)}.run pre,.run .out{font-size:.78rem}header nav{gap:16px}}
+.star{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:var(--ink);font-weight:700;text-decoration:none;padding:10px 16px;border-radius:9px;white-space:nowrap}.star svg{width:18px;height:18px;flex:none}header .star b{font:inherit;letter-spacing:0}.star:hover{background:#55E0B5}
+header nav{align-items:center}@media(max-width:760px){header .star{padding:9px 13px}header .star span{display:none}}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="home" href="./"><img src="witness.svg" alt=""><b>Witness</b></a><nav><a href="./#setup">Set up</a><a href="https://github.com/jaxxnitt/witness">GitHub</a></nav></header>
+<header class="wrap"><a class="home" href="./"><img src="witness.svg" alt=""><b>Witness</b></a><nav><a href="./#setup">Set up</a><a class="star" href="https://github.com/jaxxnitt/witness" aria-label="Star Witness on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b>Star<span> on GitHub</span></b></a></nav></header>
 <main>
 <div class="wrap hero"><h1>Caught in the wild</h1>
 <p>Real bugs in open source projects. Witness found them while reviewing pull requests, we reproduced and reported them, and they got fixed.</p></div>
@@ -82,7 +84,7 @@ ImageDraw.Draw(im).line((0, 1, 19, 1),
 </article>
 
 <div class="wrap end"><h2>See what it finds in yours</h2>
-<div class="acts"><a class="btn" href="./#setup">Add it to your repo</a><a class="btn alt" href="https://github.com/jaxxnitt/witness">Star it on GitHub</a></div>
+<div class="acts"><a class="btn" href="./#setup">Add it to your repo</a><a class="star" style="padding:13px 22px" href="https://github.com/jaxxnitt/witness"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg>Star it on GitHub</a></div>
 <p class="soft">Thank you to the people who fixed these. Naming a project here doesn't mean it endorses Witness.</p></div>
 </main>
 <footer class="wrap"><span>Apache-2.0</span><a href="https://github.com/jaxxnitt/witness">GitHub</a><a href="https://github.com/jaxxnitt/witness/issues">Report a false alarm</a></footer>

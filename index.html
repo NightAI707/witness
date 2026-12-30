@@ -95,10 +95,12 @@ section{padding-block:clamp(56px,8vw,96px)}section+section{padding-top:0}
 footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 26px}
 @media(max-width:760px){.side pre,.fix,.code pre{font-size:.75rem}.bench{margin-inline:-12px}.sides,.catch,.steps,.facts{grid-template-columns:1fr}.marks div{grid-template-columns:1fr;gap:4px}header nav{gap:14px;font-size:.92rem}header .wide{display:none}.easy>li{padding-left:56px}.easy>li::before{width:38px;height:38px;line-height:38px}.easy>li:not(:last-child)::after{left:18px}.fill div{grid-template-columns:1fr}.fill code{font-size:.92rem}.catch{gap:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.star{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:var(--ink);font-weight:700;text-decoration:none;padding:10px 16px;border-radius:9px;white-space:nowrap}.star svg{width:18px;height:18px;flex:none}header .star b{font:inherit;letter-spacing:0}.star:hover{background:#55E0B5}
+header nav{align-items:center}@media(max-width:760px){header .star{padding:9px 13px}header .star span{display:none}}@media(max-width:430px){header .bugs{display:none}}
 </style>
 </head>
 <body>
-<header class="wrap"><img src="witness.svg" alt=""><b>Witness</b><nav><a href="bugs.html">Caught in the wild</a><a class="wide" href="#setup">Set up</a><a href="https://github.com/jaxxnitt/witness">GitHub</a></nav></header>
+<header class="wrap"><img src="witness.svg" alt=""><b>Witness</b><nav><a class="bugs" href="bugs.html">Caught in the wild</a><a class="wide" href="#setup">Set up</a><a class="star" href="https://github.com/jaxxnitt/witness" aria-label="Star Witness on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b>Star<span> on GitHub</span></b></a></nav></header>
 <main>
 <div class="wrap hero">
 <h1>Don't take the reviewer's word for it.</h1>
