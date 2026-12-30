@@ -63,8 +63,8 @@ section{padding-block:clamp(56px,8vw,96px)}section+section{padding-top:0}
 .easy{list-style:none;counter-reset:n;margin:38px 0 0;padding:0;max-width:760px}
 .easy>li{counter-increment:n;position:relative;padding:0 0 44px 68px}.easy>li::before{content:counter(n);position:absolute;left:0;top:-6px;width:42px;height:42px;border-radius:50%;background:var(--mint);font:800 1.2rem/42px var(--sans);text-align:center}
 .easy>li:not(:last-child)::after{content:"";position:absolute;left:20px;top:46px;bottom:16px;width:2px;background:var(--line)}
-.easy h3{font-size:1.4rem;font-weight:800;margin-bottom:8px}.easy p{color:var(--soft)}.easy .acts{margin-top:18px}
-.easy input{font:500 1.05rem var(--mono);color:var(--ink);border:1.5px solid #8793A6;border-radius:9px;padding:13px 16px;width:100%;max-width:440px;margin-top:14px;background:#fff}
+.easy h3{font-size:1.4rem;font-weight:800;margin-bottom:8px}.easy p{color:var(--soft)}.easy p a{color:var(--ink);font-weight:500;text-decoration-color:var(--mint-ink);text-underline-offset:4px}.easy .acts{margin-top:18px}
+.easy input{font:500 1rem var(--mono);color:var(--ink);border:1.5px solid #8793A6;border-radius:9px;padding:13px 16px;width:100%;max-width:440px;margin-top:14px;background:#fff}
 .easy .br input{width:9em;padding:7px 10px;margin:0 0 0 6px}.easy .br{margin-top:10px}
 .easy .say{margin-top:10px;font-weight:500;min-height:1.6em}.easy .say.ok{color:var(--mint-ink)}.easy .small{font-size:.97rem;margin-top:14px}
 .btn[aria-disabled=true]{background:#E4E9EE;color:#5B677B;cursor:not-allowed}
@@ -156,17 +156,17 @@ return user.role in ("admin", "billing") or invoice.owner_id == user.id</pre></d
 </dl></section>
 
 <section class="wrap" id="setup"><h2>Set it up. No code to write.</h2><p class="lead">Pick the way you like.</p>
-<div class="ask"><h3>Tell your coding agent</h3><p>Open your project in Claude Code, Cursor or any other agent, and paste this. It adds Witness and tells you where your key goes.</p>
+<div class="ask"><h3>Tell your coding agent</h3><p>Open your project in Claude Code, Cursor or any other agent, and paste this. You also need an API key from Anthropic. Your agent tells you where it goes.</p>
 <div class="line"><span>Add Witness to this project: follow https://jaxxnitt.github.io/witness/setup.txt</span><button class="copy" data-copy="Add Witness to this project: follow https://jaxxnitt.github.io/witness/setup.txt">Copy</button></div></div>
 <h3 class="or">Or click through it yourself</h3>
 <ol class="easy">
 <li><h3><label for="repo">Which project should it review?</label></h3>
-<p>Type its GitHub name, or paste its link.</p>
-<input id="repo" type="text" placeholder="your-name/your-project" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>Open <a href="https://github.com/repos" target="_blank" rel="noopener">your projects on GitHub</a> and click the one you want. Copy the address at the top of your browser and paste it here.</p>
+<input id="repo" type="text" placeholder="github.com/you/project" autocomplete="off" autocapitalize="off" spellcheck="false">
 <p class="say" id="say" aria-live="polite"></p>
 <p class="br" id="brow" hidden><label for="branch">Its main branch is called</label> <input id="branch" type="text" value="main" autocomplete="off" autocapitalize="off" spellcheck="false"></p></li>
-<li><h3>Give it a key</h3>
-<p>Witness thinks with Claude, on your own account. Make a key there and copy it. Then add it to your project and press the green button.</p>
+<li><h3>Give it an AI key</h3>
+<p>The AI reads every change, and your key pays for it. Make one at Anthropic and copy it. A Claude or Cursor plan isn't a key. Then add it to your project and press the green button.</p>
 <dl class="fill"><div><dt>Name</dt><dd><code>ANTHROPIC_API_KEY</code> <button class="copy lite" data-copy="ANTHROPIC_API_KEY">Copy</button></dd></div><div><dt>Secret</dt><dd>paste your key here</dd></div></dl>
 <div class="acts"><a class="btn alt" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Make a key</a><a class="btn go" tabindex="0" role="link" id="key" target="_blank" rel="noopener">Add the key to my project</a></div>
 <p class="small">Claude charges you for each review. Set a small spending limit there, so it can't cost more than you want. Never paste your key on this page.</p></li>
@@ -246,7 +246,7 @@ function links(repo,branch){for(const[id,u]of[["key",repo&&`https://github.com/$
 const a=$(id);if(u){a.href=u;a.removeAttribute("aria-disabled")}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}}}
 function tell(t,ok){$("say").textContent=t;$("say").className="say"+(ok?" ok":"")}
 async function look(){const n=++asked,raw=$("repo").value.trim(),m=raw.match(/^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[\/?#].*)?$/);
-$("brow").hidden=true;links();if(!raw)return tell("");if(!m)return tell("It looks like this: your-name/your-project");
+$("brow").hidden=true;links();if(!raw)return tell("");if(!m)return tell("It looks like this: github.com/you/project");
 const repo=m[1]+"/"+m[2];tell("Looking for it…");let b,full=repo;
 try{const x=await fetch("https://api.github.com/repos/"+repo);if(x.ok){const j=await x.json();b=j.default_branch;full=j.full_name}}catch{}
 if(n!==asked)return;if(b){tell("Found it: "+full,1);return links(full,b)}

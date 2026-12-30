@@ -12,9 +12,11 @@ These are instructions for a coding agent whose user asked it to add Witness.
    its dependencies or its test tools in another way, change that step to match.
    Change nothing else.
 3. Show the user the file and ask before you commit or push it.
-4. The user adds the key themselves. Never ask for it in the chat. Tell them:
+4. Witness needs an API key for its AI review. The user adds it themselves:
+   never ask for it in the chat. Tell them:
    - make a key at https://platform.claude.com/settings/keys and set a small
-     spending limit there, because Claude charges for each review;
+     spending limit there, because Claude charges for each review. A Claude or
+     Cursor plan is not an API key;
    - add it at https://github.com/OWNER/REPO/settings/secrets/actions/new
      (put in this project's owner and name) with the name ANTHROPIC_API_KEY.
 5. Tell the user that Witness reviews new pull requests once the file is on the
