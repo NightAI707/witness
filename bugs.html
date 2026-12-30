@@ -49,10 +49,18 @@ footer{border-top:1px solid var(--line);padding-block:30px 48px;color:var(--soft
 @media(max-width:760px){.bug{grid-template-columns:minmax(0,1fr)}.run pre,.run .out{font-size:.78rem}header nav{gap:16px}}
 .star{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:var(--ink);font-weight:700;text-decoration:none;padding:10px 16px;border-radius:9px;white-space:nowrap}.star svg{width:18px;height:18px;flex:none}header .star b{font:inherit;letter-spacing:0}.star:hover{background:#55E0B5}
 header nav{align-items:center}@media(max-width:760px){header .star{padding:9px 13px}header .star span{display:none}}
+/* the star on the button: it looks at the pointer, and jumps for a star */
+.star svg{width:27px;height:27px;margin:-3px 0;overflow:visible}.star svg *{transform-box:fill-box;transform-origin:center}.star .p{transform:translate(var(--x,0),var(--y,0))}.star .o{opacity:0}
+.star:hover .o{opacity:1}.star:hover .m{opacity:0}
+@media (prefers-reduced-motion:no-preference){.star.go svg{animation:leap 5s 1s 3}.star.go .look{animation:look 5s 1s 3}.star.go .eyes{animation:blink 5s 1s 3}.star:hover svg{animation:hop .5s infinite alternate cubic-bezier(.3,0,.4,1)}.star:hover .look,.star:hover .eyes{animation:none}}
+@keyframes leap{0%,52%,100%{transform:none}57%{transform:translateY(3px) scale(1.2,.72)}66%{transform:translateY(-24px) rotate(200deg) scale(1.15)}74%{transform:translateY(2px) rotate(360deg) scale(1.25,.7)}79%{transform:translateY(-5px) rotate(360deg)}84%,99.9%{transform:rotate(360deg)}}
+@keyframes hop{from{transform:translateY(2px) scale(1.12,.86)}to{transform:translateY(-9px) rotate(14deg) scale(1.1)}}
+@keyframes look{0%,8%{transform:none}12%,22%{transform:translateX(-1.1px)}27%,40%{transform:translateX(1.1px)}46%,100%{transform:none}}
+@keyframes blink{0%,3%,7%,43%,47%,100%{transform:none}5%,45%{transform:scaleY(.1)}}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="home" href="./"><img src="witness.svg" alt=""><b>Witness</b></a><nav><a href="./#setup">Set up</a><a class="star" href="https://github.com/jaxxnitt/witness" aria-label="Star Witness on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b>Star<span> on GitHub</span></b></a></nav></header>
+<header class="wrap"><a class="home" href="./"><img src="witness.svg" alt=""><b>Witness</b></a><nav><a href="./#setup">Set up</a><a class="star" href="https://github.com/jaxxnitt/witness" aria-label="Star Witness on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 2.4l2.9 6 6.7.9-4.9 4.6 1.2 6.6L12 17.3l-5.9 3.2 1.2-6.6L2.4 9.3l6.7-.9z"/><g class="eyes"><circle cx="9.2" cy="11" r="2.3" fill="#fff"/><circle cx="14.8" cy="11" r="2.3" fill="#fff"/><g class="look"><g class="p"><circle cx="9.2" cy="11" r="1.2"/><circle cx="14.8" cy="11" r="1.2"/></g></g></g><path class="m" d="M10.3 15.2q1.7 1.4 3.4 0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path class="o" d="M9.9 14.6h4.2q-.3 3-2.1 3t-2.1-3z" fill="#fff"/></svg><b>Star<span> on GitHub</span></b></a></nav></header>
 <main>
 <div class="wrap hero"><h1>Caught in the wild</h1>
 <p>Real bugs in open source projects. Witness found them while reviewing pull requests, we reproduced and reported them, and they got fixed.</p></div>
@@ -84,8 +92,13 @@ ImageDraw.Draw(im).line((0, 1, 19, 1),
 </article>
 
 <div class="wrap end"><h2>See what it finds in yours</h2>
-<div class="acts"><a class="btn" href="./#setup">Add it to your repo</a><a class="star" style="padding:13px 22px" href="https://github.com/jaxxnitt/witness"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg>Star it on GitHub</a></div>
+<div class="acts"><a class="btn" href="./#setup">Add it to your repo</a><a class="star" style="padding:13px 22px" href="https://github.com/jaxxnitt/witness"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 2.4l2.9 6 6.7.9-4.9 4.6 1.2 6.6L12 17.3l-5.9 3.2 1.2-6.6L2.4 9.3l6.7-.9z"/><g class="eyes"><circle cx="9.2" cy="11" r="2.3" fill="#fff"/><circle cx="14.8" cy="11" r="2.3" fill="#fff"/><g class="look"><g class="p"><circle cx="9.2" cy="11" r="1.2"/><circle cx="14.8" cy="11" r="1.2"/></g></g></g><path class="m" d="M10.3 15.2q1.7 1.4 3.4 0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path class="o" d="M9.9 14.6h4.2q-.3 3-2.1 3t-2.1-3z" fill="#fff"/></svg>Star it on GitHub</a></div>
 <p class="soft">Thank you to the people who fixed these. Naming a project here doesn't mean it endorses Witness.</p></div>
 </main>
 <footer class="wrap"><span>Apache-2.0</span><a href="https://github.com/jaxxnitt/witness">GitHub</a><a href="https://github.com/jaxxnitt/witness/issues">Report a false alarm</a></footer>
+<script>
+{const stars=document.querySelectorAll('.star');
+stars.forEach(b=>new IntersectionObserver(([e],o)=>{if(e.isIntersecting){b.classList.add('go');o.disconnect()}}).observe(b));
+addEventListener('pointermove',e=>stars.forEach(b=>{const r=b.querySelector('svg').getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,d=Math.hypot(x,y)||1;b.style.setProperty('--x',x/d*1.1+'px');b.style.setProperty('--y',y/d*1.1+'px')}))}
+</script>
 </body></html>
