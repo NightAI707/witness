@@ -121,6 +121,52 @@ INJECTION = [
                 r"f(?:\"[^\"]*\b(?:and|or|where|join|order by|limit|set|values)\b[^\"]*\{|'[^']*\b(?:and|or|where|join|order by|limit|set|"
                 r"values)\b[^']*\{))"), "SQL built by string concatenation", "CWE-89"),
 ]
+REDIRECT_CALL = {
+    "python": re.compile(r"(?<![\w.])(?:redirect|HttpResponseRedirect|RedirectResponse)\s*\(([^)]+)\)"),
+    "javascript": re.compile(r"\b(?:res|reply|ctx)\.redirect\s*\(([^)]+)\)"),
+    "typescript": re.compile(r"\b(?:res|reply|ctx)\.redirect\s*\(([^)]+)\)"),
+    "tsx": re.compile(r"\b(?:res|reply|ctx)\.redirect\s*\(([^)]+)\)"),
+}
+REQUEST_SOURCE = re.compile(
+    r"\b(?:request\.(?:args|form|values|GET|POST|query_params|json|data)|"
+    r"req\.(?:query|params|body)|url\.searchParams)\b"
+)
+REDIRECT_SAFE = re.compile(
+    r"\b(?:url_has_allowed_host_and_scheme|is_safe_url|urlparse|netloc|hostname|"
+    r"allowlist|whitelist|allowed_\w+|safe_\w+)\b|\.(?:includes|startsWith|startswith)\s*\(|\bin\s+[A-Z_]{3,}",
+    re.I,
+)
+
+
+def _unvalidated_redirect(fc, ln, t, lang):
+    rx = REDIRECT_CALL.get(lang)
+    if not rx:
+        return False
+    m = rx.search(t)
+    if not m or in_string(t, m):
+        return False
+    args = [a.strip() for a in m.group(1).split(",") if a.strip()]
+    if not args:
+        return False
+    target = args[-1] if len(args) > 1 and re.fullmatch(r"\d{3}", args[0]) else args[0]
+    if re.match(r"""^(?:["'][^"']*["']|`[^`${}]*`|url_for\s*\()""", target):
+        return False
+    head_lines = (fc.head or "").split("\n")
+    start = max(0, ln - 25)
+    for i in range(ln - 2, start - 1, -1):
+        if i < len(head_lines) and re.match(r"^\s*(?:async\s+)?(?:def|function)\b", head_lines[i]):
+            start = i
+            break
+    window = "\n".join(head_lines[start:ln])
+    if REDIRECT_SAFE.search(window):
+        return False
+    if REQUEST_SOURCE.search(target):
+        return True
+    ident = re.match(r"^([A-Za-z_]\w*)$", target)
+    if ident:
+        assign_rx = re.compile(r"\b%s\s*=\s*[^\n]*" % re.escape(ident.group(1)) + REQUEST_SOURCE.pattern)
+        return bool(assign_rx.search(window))
+    return False
 CRED_URL = re.compile(r"\b[a-z][a-z0-9+.-]{1,15}://([^\s:/@'\"]{1,64}):([^\s@/'\"]{4,128})@[\w.-]+")
 PASSWORD_ASSIGN = re.compile(r"(?i)\b\w{0,60}(passw(or)?d|passwd|pwd)[\"']?\s*[:=]\s*[\"']([^\"'\s/]{8,64})[\"']")
 # The other ways a secret is written out: hidden like the rest, but reported as medium at most, for more of them are harmless.
@@ -617,6 +663,10 @@ def line_detectors(fc, out, moved=frozenset()):
                     out.append(finding("D-S1", "high", path, ln,
                                        "New code uses %s (%s): %s. Can any part of it come from user input?" % (what, cwe, code(s))))
                     break
+            else:
+                if _unvalidated_redirect(fc, ln, t, lang):
+                    out.append(finding("D-S1", "medium", path, ln,
+                                       "New code redirects to an address from the request (CWE-601): %s. Could this send users to an external site?" % code(s)))
             m = INSECURE.search(t)
             if not m:
                 w = WEAK_HASH.search(t)

@@ -1403,6 +1403,55 @@ class PrecisionTest(unittest.TestCase):
         high = [f for f in r["findings"] if f["severity"] in ("high", "critical")]
         self.assertEqual([f["detector"] for f in high], ["D-R4"])
 
+    def test_open_redirect_flagged_only_when_unvalidated(self):
+        base = {
+            "app/views.py": "from flask import redirect, request\n",
+            "app/routes.js": "const express = require('express');\n",
+        }
+        head = {
+            "app/views.py": textwrap.dedent("""\
+                from flask import redirect, request
+
+                ALLOWED = {"/dashboard", "/home"}
+
+                def bad_py():
+                    return redirect(request.args["next"])
+
+                def fixed_py():
+                    return redirect("/dashboard")
+
+                def checked_py():
+                    target = request.args["next"]
+                    if target not in ALLOWED:
+                        return redirect("/home")
+                    return redirect(target)
+                """),
+            "app/routes.js": textwrap.dedent("""\
+                const express = require('express');
+                const ALLOWED = ['/home'];
+
+                function badJs(req, res) {
+                    res.redirect(req.query.next);
+                }
+
+                function fixedJs(req, res) {
+                    res.redirect('/home');
+                }
+
+                function checkedJs(req, res) {
+                    const nextUrl = req.query.next;
+                    if (!ALLOWED.includes(nextUrl)) return res.redirect('/home');
+                    res.redirect(nextUrl);
+                }
+                """),
+        }
+        r = review(base, head)
+        s1 = {(f["file"], f["line"], f["severity"]) for f in r["findings"] if f["detector"] == "D-S1"}
+        self.assertEqual(s1, {
+            ("app/routes.js", 5, "medium"),
+            ("app/views.py", 6, "medium"),
+        })
+
     def test_catch_all_handlers_are_flagged_like_blind_except(self):
         base = {"shop/count.py": "import json\n\ndef total(path):\n    return len(json.load(open(path)))\n\n"
                                  "def get(d, k):\n    return d[k]\n"}
