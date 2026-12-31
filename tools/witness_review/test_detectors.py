@@ -1452,6 +1452,167 @@ class PrecisionTest(unittest.TestCase):
             ("app/views.py", 6, "medium"),
         })
 
+    def test_open_redirect_edge_cases_and_suppression_boundaries(self):
+        filler = "\n".join(f"    step_{i} = {i}" for i in range(30))
+        js_filler = "\n".join(f"  const step_{i} = {i};" for i in range(30))
+        base = {
+            "app/py_edges.py": (
+                "from urllib.parse import urlparse\n"
+                "import flask\n"
+                "from fastapi.responses import RedirectResponse\n\n"
+                "def base_multiline():\n"
+                "    return redirect(\n"
+                "        '/home'\n"
+                "    )\n"
+            ),
+            "app/js_edges.ts": "import express from 'express';\n",
+        }
+        head = {
+            "app/py_edges.py": textwrap.dedent("""\
+                from urllib.parse import urlparse
+                import flask
+                from fastapi.responses import RedirectResponse
+
+                def base_multiline():
+                    return redirect(
+                        request.args["next"]
+                    )
+
+                def lowercase_in_and_loop(items):
+                    if "next" in request.args:
+                        return redirect(request.args["next"])
+                    for x in items:
+                        pass
+                    # in the docs
+                    for y in ALLOWED:
+                        pass
+                    return redirect(request.args["other"])
+
+                def urlparse_only():
+                    target = request.args["next"]
+                    parsed = urlparse(target)
+                    return redirect(target)
+
+                def urlparse_checked():
+                    target = request.args["next"]
+                    parsed = urlparse(target)
+                    if parsed.netloc not in ALLOWED:
+                        return redirect("/")
+                    return redirect(target)
+
+                def prefix_concat_and_kwarg():
+                    target = request.args["next"]
+                    if request.args.get("a"):
+                        return RedirectResponse(status_code=302, url=target)
+                    return flask.redirect("https://" + request.args["host"])
+
+                def fallback_and_multiline():
+                    target = request.args["next"]
+                    if target == request.args["other"]:
+                        pass
+                    if request.args.get("b"):
+                        return redirect(target or "/home")
+                    return redirect(
+                        request.args["next"]
+                    )
+
+                def reassigned_and_comparison(target="/default"):
+                    if target == request.args["next"]:
+                        pass
+                    tmp = request.args["next"]
+                    tmp = "/home"
+                    obj.redirect(request.args["next"])
+                    # return redirect(request.args["next"])
+                    return redirect(tmp)
+
+                """).rstrip() + "\n\n" + (
+                "def long_unvalidated():\n"
+                "    target = request.args['next']\n"
+                + filler + "\n"
+                "    return redirect(target)\n\n"
+                "def long_validated():\n"
+                "    target = request.args['next']\n"
+                "    if target not in ALLOWED:\n"
+                "        return redirect('/home')\n"
+                + filler + "\n"
+                "    return redirect(target)\n"
+            ),
+            "app/js_edges.ts": textwrap.dedent("""\
+                import express from 'express';
+                const ALLOWED = ['/home'];
+                const OTHER = ['/other'];
+
+                export const handlerA = (req, res) => {
+                  if (!ALLOWED.includes(req.query.next)) return res.redirect('/home');
+                  res.redirect(req.query.next);
+                };
+
+                export const handlerB = (req, res) => {
+                  res.redirect(req.query.next);
+                };
+
+                export function postCheck(req, res) {
+                  res.redirect(req.query.next); if (!ALLOWED.includes(req.query.next)) return;
+                }
+
+                export function unrelatedAndTwoCalls(req, res, other) {
+                  if (!OTHER.includes(other)) return;
+                  if (req.query.x) res.redirect('/home'); else res.redirect(req.query.next);
+                }
+
+                export function koaAndFastify(ctx, reply, request) {
+                  const koaNext = ctx.query.next;
+                  if (ctx.query.a) return ctx.redirect(ctx.query.next);
+                  if (ctx.query.b) return ctx.redirect(koaNext);
+                  if (request.query.a) return reply.redirect(request.query.next);
+                  // res.redirect(req.query.next);
+                  res.redirect(`/${req.query.next}`);
+                }
+
+                export function fallbackJs(req, res) {
+                  const nextUrl = req.query.next;
+                  res.redirect(nextUrl || '/home');
+                }
+                """).rstrip() + "\n\n" + (
+                "export const longJs = (req, res) => {\n"
+                "  const target = req.query.next;\n"
+                + js_filler + "\n"
+                "  res.redirect(target);\n"
+                "};\n"
+            ),
+        }
+        r = review(base, head)
+        by_file = {}
+        for f in r["findings"]:
+            if f["detector"] == "D-S1":
+                by_file.setdefault(f["file"], set()).add((f["line"], f["severity"]))
+        py_lines = head["app/py_edges.py"].splitlines()
+        js_lines = head["app/js_edges.ts"].splitlines()
+        def line_no(lines, needle):
+            return next(i for i, ln in enumerate(lines, 1) if needle in ln)
+        self.assertEqual(by_file["app/py_edges.py"], {
+            (line_no(py_lines, 'request.args["next"]'), "medium"),
+            (line_no(py_lines, 'return redirect(request.args["next"])'), "medium"),
+            (line_no(py_lines, 'return redirect(request.args["other"])'), "medium"),
+            (next(i for i, ln in enumerate(py_lines, 1) if "return redirect(target)" in ln and i > line_no(py_lines, "def urlparse_only")), "medium"),
+            (line_no(py_lines, "RedirectResponse(status_code=302, url=target)"), "medium"),
+            (line_no(py_lines, 'flask.redirect("https://"'), "medium"),
+            (line_no(py_lines, 'redirect(target or "/home")'), "medium"),
+            (next(i for i, ln in enumerate(py_lines, 1) if ln.strip() == "return redirect(" and i > line_no(py_lines, "def fallback_and_multiline")), "medium"),
+            (next(i for i, ln in enumerate(py_lines, 1) if "return redirect(target)" in ln and i > line_no(py_lines, "def long_unvalidated")), "medium"),
+        })
+        self.assertEqual(by_file["app/js_edges.ts"], {
+            (next(i for i, ln in enumerate(js_lines, 1) if "res.redirect(req.query.next)" in ln and i > line_no(js_lines, "handlerB")), "medium"),
+            (line_no(js_lines, "if (!ALLOWED.includes(req.query.next)) return;"), "medium"),
+            (line_no(js_lines, "else res.redirect(req.query.next)"), "medium"),
+            (line_no(js_lines, "ctx.redirect(ctx.query.next)"), "medium"),
+            (line_no(js_lines, "ctx.redirect(koaNext)"), "medium"),
+            (line_no(js_lines, "reply.redirect(request.query.next)"), "medium"),
+            (line_no(js_lines, "res.redirect(`/${req.query.next}`)"), "medium"),
+            (line_no(js_lines, "res.redirect(nextUrl || '/home')"), "medium"),
+            (line_no(js_lines, "res.redirect(target);"), "medium"),
+        })
+
     def test_catch_all_handlers_are_flagged_like_blind_except(self):
         base = {"shop/count.py": "import json\n\ndef total(path):\n    return len(json.load(open(path)))\n\n"
                                  "def get(d, k):\n    return d[k]\n"}
