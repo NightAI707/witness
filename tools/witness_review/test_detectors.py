@@ -1525,6 +1525,32 @@ class PrecisionTest(unittest.TestCase):
                     # return redirect(request.args["next"])
                     return redirect(tmp)
 
+                def extra_guards_and_same_site(uid):
+                    raw = request.args["next"]
+                    host = urlparse(raw).netloc
+                    if host not in ALLOWED_HOSTS:
+                        return redirect("/")
+                    ok = is_safe_url(raw)
+                    if request.args["a"]:
+                        return redirect('/user/' + uid)
+                    if request.args["b"]:
+                        return redirect(f"/user/{uid}")
+                    if request.args["c"]:
+                        return redirect(validate_redirect(request.args["next"]))
+                    if request.args["d"]:
+                        return redirect(raw if ok else "/")
+                    if request.args["e"]:
+                        return redirect(raw) if is_safe_url(raw) else redirect("/")
+                    return redirect(raw)
+
+                def mismatched_key_and_http_prefix():
+                    if request.args["lang"] not in ALLOWED_LANGS:
+                        return redirect("/")
+                    t = request.args["next"]
+                    if t.startswith("http"):
+                        return redirect(t)
+                    return redirect(request.args["next"])
+
                 """).rstrip() + "\n\n" + (
                 "def long_unvalidated():\n"
                 "    target = request.args['next']\n"
@@ -1569,9 +1595,18 @@ class PrecisionTest(unittest.TestCase):
                   res.redirect(`/${req.query.next}`);
                 }
 
-                export function fallbackJs(req, res) {
+                export function fallbackJs(req, res, id) {
                   const nextUrl = req.query.next;
+                  if (req.query.flag) return res.redirect(`/user/${id}`);
                   res.redirect(nextUrl || '/home');
+                }
+
+                export function safeAndDefaultDestructJs(req, res) {
+                  const safeTarget = req.query.ok;
+                  if (!isSafeUrl(safeTarget)) return res.redirect('/home');
+                  if (req.query.s) return res.redirect(safeTarget);
+                  const { next = '/' } = req.query;
+                  res.redirect(next);
                 }
                 """).rstrip() + "\n\n" + (
                 "export const longJs = (req, res) => {\n"
@@ -1600,6 +1635,8 @@ class PrecisionTest(unittest.TestCase):
             (line_no(py_lines, 'redirect(target or "/home")'), "medium"),
             (next(i for i, ln in enumerate(py_lines, 1) if ln.strip() == "return redirect(" and i > line_no(py_lines, "def fallback_and_multiline")), "medium"),
             (next(i for i, ln in enumerate(py_lines, 1) if "return redirect(target)" in ln and i > line_no(py_lines, "def long_unvalidated")), "medium"),
+            (line_no(py_lines, "return redirect(t)"), "medium"),
+            (next(i for i, ln in enumerate(py_lines, 1) if 'return redirect(request.args["next"])' in ln and i > line_no(py_lines, "def mismatched_key_and_http_prefix")), "medium"),
         })
         self.assertEqual(by_file["app/js_edges.ts"], {
             (next(i for i, ln in enumerate(js_lines, 1) if "res.redirect(req.query.next)" in ln and i > line_no(js_lines, "handlerB")), "medium"),
@@ -1610,6 +1647,7 @@ class PrecisionTest(unittest.TestCase):
             (line_no(js_lines, "reply.redirect(request.query.next)"), "medium"),
             (line_no(js_lines, "res.redirect(`/${req.query.next}`)"), "medium"),
             (line_no(js_lines, "res.redirect(nextUrl || '/home')"), "medium"),
+            (line_no(js_lines, "res.redirect(next);"), "medium"),
             (line_no(js_lines, "res.redirect(target);"), "medium"),
         })
 
